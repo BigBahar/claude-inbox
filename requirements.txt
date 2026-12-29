@@ -1,0 +1,4 @@
+av==16.1.0
+faster-whisper==1.2.1
+yt-dlp==2026.12.12
+pillow==12.0.0

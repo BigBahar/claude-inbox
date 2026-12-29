@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs claude-inbox on your server, where the videos live. "fetch ID DIR" copies one video's files here.
+CONF="$HOME/.config/claude-inbox/config.sh"
+[ -f "$CONF" ] || { echo "claude-inbox: copy config.example.sh to $CONF and fill it in" >&2; exit 1; }
+. "$CONF"
+if [ "$1" = fetch ]; then
+  case "$2" in -h|--help) echo "usage: claude-inbox fetch ID DIR
+Copy one video, its frames and its details to a folder on this Mac.
+example: claude-inbox fetch 20261227-230000-ab12 /tmp/reel"; exit 0;; esac
+  case "$2" in ""|*[!A-Za-z0-9-]*) echo "usage: claude-inbox fetch ID DIR   example: claude-inbox fetch 20261227-230000-ab12 /tmp/reel" >&2; exit 2;; esac
+  [ -n "$3" ] || { echo "claude-inbox: fetch needs a folder" >&2; exit 2; }
+  mkdir -p "$3" && exec scp -q "$INBOX_HOST:ServerApps/claude-inbox/items/$2/*" "$3/"
+fi
+if [ "$1" = upload ] && [ -f "$2" ]; then  # the file is on this Mac: send it through stdin
+  f=$2; shift 2; set -- upload - "$@"; exec <"$f"
+fi
+args=""
+for a in "$@"; do args="$args '$(printf %s "$a" | sed "s/'/'\\\\''/g")'"; done
+exec ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=20 "$INBOX_HOST" "ServerApps/claude-inbox/venv/bin/python ServerApps/claude-inbox/inbox.py$args"

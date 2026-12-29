@@ -1,0 +1,8 @@
+*.shortcut
+config.sh
+token
+items/
+venv/
+ios/build/
+__pycache__/
+.DS_Store

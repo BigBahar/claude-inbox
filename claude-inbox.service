@@ -1,0 +1,15 @@
+[Unit]
+Description=Claude inbox (links and files shared from the iPhone; loopback, published by tailscale serve :6443)
+
+[Service]
+# Your Tailscale login, as shown by: tailscale whois $(tailscale ip -4)
+Environment=CLAUDE_INBOX_OWNER=you@github
+ExecStart=%h/ServerApps/claude-inbox/venv/bin/python %h/ServerApps/claude-inbox/inbox.py serve
+Restart=always
+RestartSec=5
+UMask=0077
+MemoryMax=5G
+Nice=10
+
+[Install]
+WantedBy=default.target
